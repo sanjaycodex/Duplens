@@ -1,19 +1,57 @@
-# Environment & secrets
+# Environment & secrets - NEVER commit these!
 .env
+.env.*
+!.env.example
 *.env.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets/
+credentials/
+
+# API Keys and tokens
+*_key
+*_token
+*_secret
+.api_keys
 
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
 .pytest_cache/
 .venv/
 venv/
+env/
+ENV/
+*.egg-info/
 
 # Node / Frontend
 node_modules/
 dist/
+build/
+.cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
 
 # Runtime data & SQLite DB
 backend/data/uploads/
 backend/data/*.db
 backend/data/*.sqlite
+backend/data/*.db-journal
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
