@@ -78,7 +78,7 @@ Open `http://localhost:5173`.
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `GROQ_API_KEY` | *(empty)* | **Backend only** — never put this in `frontend/.env`. If empty or unreachable, `/pair/explain` and `/cluster/explain` fall back to deterministic templates (`source: "template"`). |
+| **Backend only** — never put this in `frontend/.env`. If empty or unreachable, `/pair/explain` and `/cluster/explain` fall back to deterministic templates (`source: "template"`). |
 | `GROQ_MODEL` | `llama-3.3-70b-versatile` | **Verify the active model name in your Groq console** (`https://console.groq.com/docs/models`), as Groq model IDs change over time. |
 | `DEFAULT_THRESHOLD` | `10.0` | Combined weighted Hamming distance threshold (`0`–`64`). Chosen from the threshold sweep on `data/ground_truth.json` (`eval/threshold_sweep.json`) as the highest threshold with `0` false positives (`precision = 1.0000`, `recall = 0.7284`, `F1 = 0.8429`, `40` clusters found, `0` decoy FPs). |
 | `CLUSTER_MODE` | `connected` | Clustering linkage strategy: `connected` (connected components, default) or `average` (agglomerative average-linkage, stricter). At `threshold = 10.0`, `average` achieves `precision = 1.0000`, `recall = 0.6803`, `F1 = 0.8097`, `FP = 0`; at `threshold = 12.0`, `average` reaches `precision = 1.0000`, `recall = 0.7277`, `F1 = 0.8424`, `FP = 0` (vs. `121` FPs for `connected`). |
