@@ -1,6 +1,6 @@
 export const API_BASE_URL: string =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "") ||
-  "http://localhost:8000";
+  "https://duplens.onrender.com";
 
 export interface HealthResponse {
   status: string;
