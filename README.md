@@ -1,68 +1,76 @@
-# DupLens — Evidence Duplicate & Near-Duplicate Detector
+# 🔍 DupLens
 
-**DupLens** is a forensic triage tool that detects exact and near-duplicate images across different filenames, resolutions, and compression settings using **SHA-256**, **pHash + dHash**, graph clustering, and optional **Groq LLM** investigator notes with deterministic template fallback.
+> **Forensic Evidence Duplicate & Near-Duplicate Detection System**
 
-## Project Structure
+DupLens is an advanced forensic triage tool designed for digital forensics investigations. It detects exact and near-duplicate images across different filenames, resolutions, compression levels, and format conversions using cryptographic hashing, perceptual hashing, and AI-powered analysis.
 
-```text
-duplens/
-  backend/
-    app/
-      main.py              # FastAPI app, CORS, static /files route, rate-limited explain endpoints
-      config.py            # Environment-based configuration (python-dotenv)
-      core/
-        hashing.py         # sha256_file(), compute_phash(), compute_dhash(), hamming()
-        similarity.py      # 0-100 similarity score from combined pHash + dHash distance
-        cluster.py         # Threshold graph + connected-component clustering
-        classify.py        # Labels clusters as "exact" or "near-duplicate"
-        explain.py         # Groq LLM explanations with in-memory cache & template fallback
-      storage.py           # SQLite persistence for images and hashes
-      schemas.py           # Pydantic models
-    eval/
-      make_variants.py     # Generates synthetic dataset + ground_truth.json
-      evaluate.py          # Computes precision/recall/F1 vs SHA-256 baseline + threshold sweep
-    tests/
-      test_hashing.py
-      test_cluster.py
-      test_eval.py
-      test_explain.py
-    data/                  # Generated base images, variants, decoys, ground_truth.json
-    requirements.txt
-  frontend/                # React 18 + Vite + TypeScript + Tailwind + Recharts UI
-  README.md
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![React](https://img.shields.io/badge/react-18.3+-61DAFB.svg)](https://reactjs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-009688.svg)](https://fastapi.tiangolo.com/)
+
+---
+
+## 🎯 Key Features
+
+- **🔐 Multi-Algorithm Hashing**: SHA-256 for exact duplicates, pHash + dHash for perceptual similarity
+- **🕸️ Graph-Based Clustering**: Connected components and average-linkage clustering modes
+- **🤖 AI-Powered Explanations**: Groq LLM integration for investigator notes (with template fallback)
+- **📊 Comprehensive Evaluation**: Built-in dataset generation and accuracy metrics
+- **🛡️ Production-Ready Security**: Input validation, rate limiting, CORS, path traversal protection
+- **💾 Efficient Storage**: SQLite database with file-based image storage
+- **🎨 Modern UI**: React 18 + TypeScript + Tailwind CSS interface
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Frontend (React)                        │
+│  • Upload Interface  • Cluster Visualization  • Comparison   │
+└──────────────────────────┬──────────────────────────────────┘
+                           │ REST API
+┌──────────────────────────▼──────────────────────────────────┐
+│                   Backend (FastAPI)                          │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────┐       │
+│  │  Hashing    │  │  Clustering  │  │  LLM Explain │       │
+│  │  Engine     │  │  Engine      │  │  (Groq)      │       │
+│  └─────────────┘  └──────────────┘  └──────────────┘       │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+                    ┌──────▼──────┐
+                    │   SQLite    │
+                    │   Storage   │
+                    └─────────────┘
 ```
 
-## Quick Start
+---
 
-### 1. Backend (`duplens/backend`)
+## 🚀 Quick Start
+
+### Prerequisites
+
+- **Python 3.9+**
+- **Node.js 16+**
+- **pip** and **npm**
+
+### 1️⃣ Backend Setup
 
 ```bash
 cd backend
 pip install -r requirements.txt
-```
 
-Generate the synthetic dataset and evaluation report (optional — `/evaluation` and `/load-demo` also trigger this if missing):
+# Create .env file with your configuration
+# See Environment Variables section below
 
-```bash
-python eval/make_variants.py
-python eval/evaluate.py
-```
-
-Run backend tests:
-
-```bash
-pytest -v
-```
-
-Start the FastAPI server:
-
-```bash
+# Run the FastAPI server
 uvicorn app.main:app --reload
 ```
 
-API docs: `http://127.0.0.1:8000/docs`
+API documentation available at: `http://127.0.0.1:8000/docs`
 
-### 2. Frontend (`duplens/frontend`)
+### 2️⃣ Frontend Setup
 
 ```bash
 cd frontend
@@ -70,42 +78,291 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Frontend available at: `http://localhost:5173`
 
-## Environment Variables
+---
 
-### Backend (`backend/.env`)
+## 🧪 Testing & Evaluation
 
-| Variable | Default | Notes |
-| --- | --- | --- |
-| `GROQ_API_KEY` | *(empty)* | **Backend only** — never put this in `frontend/.env`. If empty or unreachable, `/pair/explain` and `/cluster/explain` fall back to deterministic templates (`source: "template"`). |
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` | **Verify the active model name in your Groq console** (`https://console.groq.com/docs/models`), as Groq model IDs change over time. |
-| `DEFAULT_THRESHOLD` | `10.0` | Combined weighted Hamming distance threshold (`0`–`64`). Chosen from the threshold sweep on `data/ground_truth.json` (`eval/threshold_sweep.json`) as the highest threshold with `0` false positives (`precision = 1.0000`, `recall = 0.7284`, `F1 = 0.8429`, `40` clusters found, `0` decoy FPs). |
-| `CLUSTER_MODE` | `connected` | Clustering linkage strategy: `connected` (connected components, default) or `average` (agglomerative average-linkage, stricter). At `threshold = 10.0`, `average` achieves `precision = 1.0000`, `recall = 0.6803`, `F1 = 0.8097`, `FP = 0`; at `threshold = 12.0`, `average` reaches `precision = 1.0000`, `recall = 0.7277`, `F1 = 0.8424`, `FP = 0` (vs. `121` FPs for `connected`). |
-| `PHASH_WEIGHT` | `0.6` | Weight for pHash in combined distance. |
-| `DHASH_WEIGHT` | `0.4` | Weight for dHash in combined distance. |
-| `MAX_FILES_PER_UPLOAD` | `100` | Maximum number of image files accepted in a single `POST /upload` request (configurable; file type and size validation remain enforced). |
-| `EXPLAIN_RATE_LIMIT_PER_MIN` | `30` | Per-IP requests/minute cap on `/pair/explain` and `/cluster/explain`. |
-| `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed origins. |
-| `ENABLE_VISION` | `false` | Reserved optional flag (disabled by default). |
+### Run Tests
 
-### Frontend (`frontend/.env`)
+```bash
+cd backend
+pytest -v
+```
 
-| Variable | Default | Notes |
-| --- | --- | --- |
-| `VITE_API_URL` | `http://localhost:8000` | Base URL for the FastAPI backend. |
+### Generate Dataset & Evaluation
 
-## API Endpoints
+```bash
+# Generate synthetic test dataset with variants
+python eval/make_variants.py
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/health` | Service status, version, and stored image count |
-| `POST` | `/upload` | Upload multiple image files, save them, compute & store hashes |
-| `GET` | `/images` | List all stored images with SHA-256, pHash, dHash, and static URL |
-| `GET` | `/clusters?threshold=&cluster_mode=` | Cluster stored images into `exact`, `near-duplicate`, or `mixed` groups with `sub_groups`, `distinct_file_count`, `directly_linked_fraction`, `weakest_link`, `cohesion` (`tight`/`chained`), and `cluster_mode` |
-| `GET` | `/pair?a=&b=&threshold=` | Compare two images (`exact_match`, `sha256_equal`, `match_method` (`sha256`/`hash`), `perceptual_similarity` (0–99), `similarity_score` (100 only for SHA-256 match), `linked`, `link_type`, `link_path`, and template note) |
-| `GET` | `/pair/explain?a=&b=&threshold=` | Cached Groq investigator note (or template fallback) for a pair (`{explanation, source}`) |
-| `GET` | `/cluster/explain?cluster_id=&threshold=` | Cached Groq case note (or template fallback) for a cluster (`{explanation, source}`) |
-| `GET` | `/evaluation` | Return `data/eval_results.json` (runs evaluation automatically if missing) |
-| `POST` | `/load-demo` | Load the generated demo dataset from `data/ground_truth.json` into SQLite |
-| `GET` | `/files/{path}` | Static route serving stored/demo images |
+# Run evaluation and generate metrics
+python eval/evaluate.py
+```
+
+The evaluation generates:
+- **Precision/Recall/F1 scores** vs SHA-256 baseline
+- **Threshold sweep analysis** (0-64 range)
+- **Per-edit-type performance** (resize, crop, compression, etc.)
+- **False positive detection** using decoy images
+
+---
+
+## ⚙️ Configuration
+
+### Backend Environment Variables
+
+Create a `backend/.env` file:
+
+```bash
+# Core Detection Settings
+DEFAULT_THRESHOLD=10.0        # Hamming distance threshold (0-64)
+PHASH_WEIGHT=0.6             # pHash weight in similarity calculation
+DHASH_WEIGHT=0.4             # dHash weight in similarity calculation
+HASH_SIZE=8                  # Hash grid size (8x8 = 64-bit)
+CLUSTER_MODE=connected       # Clustering: 'connected' or 'average'
+
+# API & Security
+ALLOWED_ORIGINS=http://localhost:5173
+MAX_UPLOAD_FILE_BYTES=20971520    # 20MB max per file
+MAX_FILES_PER_UPLOAD=100
+MAX_STORED_IMAGES=1000
+EXPLAIN_RATE_LIMIT_PER_MIN=30
+
+# Optional: Groq LLM Integration
+GROQ_API_KEY=                # Your Groq API key
+GROQ_MODEL=llama-3.3-70b-versatile
+ENABLE_VISION=false
+
+# Admin Features
+ADMIN_TOKEN=                 # Set for POST /reset access
+```
+
+### Frontend Environment Variables
+
+Create a `frontend/.env` file (optional):
+
+```bash
+VITE_API_URL=http://localhost:8000
+```
+
+> ⚠️ **Security Note**: Never put API keys in frontend `.env` files. `VITE_*` variables are bundled into browser JavaScript.
+
+---
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/health` | Service status and stored image count |
+| `POST` | `/upload` | Upload and hash multiple images |
+| `GET` | `/images` | List all stored images with hashes |
+| `GET` | `/clusters` | Cluster images by similarity |
+| `GET` | `/pair` | Compare two specific images |
+| `GET` | `/pair/explain` | Get AI explanation for image pair |
+| `GET` | `/cluster/explain` | Get AI explanation for cluster |
+| `GET` | `/evaluation` | View evaluation metrics |
+| `POST` | `/load-demo` | Load demo dataset |
+| `POST` | `/reset` | Clear storage (admin-protected) |
+
+Full API documentation: `http://127.0.0.1:8000/docs`
+
+---
+
+## 🔬 How It Works
+
+### 1. Image Hashing
+
+**SHA-256 (Cryptographic Hash)**
+- Detects byte-perfect duplicates
+- Changes if even 1 bit differs
+- Used for exact duplicate identification
+
+**pHash (Perceptual Hash)**
+- Frequency-domain analysis (DCT)
+- Resistant to scaling and JPEG compression
+- 60% weight in similarity score
+
+**dHash (Difference Hash)**
+- Gradient-based hash
+- Sensitive to structural changes
+- 40% weight in similarity score
+
+### 2. Similarity Scoring
+
+```
+Combined Distance = (0.6 × pHash_distance) + (0.4 × dHash_distance)
+
+Similarity Score = 100 - (Combined_Distance / 64 × 100)
+
+• Score = 100.0 → Exact SHA-256 match
+• Score = 90-99 → Very similar (likely edited)
+• Score < 90 → Different images
+```
+
+### 3. Clustering
+
+**Connected Components Mode (default)**
+- Links images if distance < threshold
+- Forms clusters of related images
+- Fast, finds all connected groups
+
+**Average Linkage Mode**
+- Hierarchical clustering
+- Merges clusters based on average distance
+- Stricter, reduces false positives
+
+### 4. Classification
+
+Clusters are labeled as:
+- **Exact**: All images share identical SHA-256
+- **Near-duplicate**: Visually similar, different bytes
+- **Mixed**: Contains both exact duplicates and variants
+
+---
+
+## 📊 Performance Metrics
+
+Based on evaluation with 40 base images + 440 variants + 20 decoys:
+
+| Threshold | Mode | Precision | Recall | F1 Score | Clusters | False Positives |
+|-----------|------|-----------|--------|----------|----------|-----------------|
+| 10.0 | connected | 1.0000 | 0.7284 | 0.8429 | 40 | 0 |
+| 12.0 | average | 1.0000 | 0.7277 | 0.8424 | 38 | 0 |
+
+**Key Findings**:
+- ✅ Zero false positives at recommended thresholds
+- ✅ Detects 72%+ of modified variants
+- ✅ Handles resize, crop, compression, brightness, grayscale
+
+---
+
+## 🛠️ Technology Stack
+
+### Backend
+- **FastAPI** - Modern Python web framework
+- **Pillow** - Image processing
+- **imagehash** - Perceptual hashing
+- **NetworkX** - Graph algorithms
+- **SQLite** - Lightweight database
+- **Groq** - LLM API integration
+- **Pydantic** - Data validation
+
+### Frontend
+- **React 18** - UI framework
+- **TypeScript** - Type safety
+- **Vite** - Build tool
+- **Tailwind CSS** - Styling
+- **Recharts** - Data visualization
+- **React Router** - Navigation
+
+---
+
+## 📁 Project Structure
+
+```
+duplens/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI application
+│   │   ├── config.py            # Configuration management
+│   │   ├── storage.py           # SQLite database layer
+│   │   ├── schemas.py           # Pydantic models
+│   │   └── core/
+│   │       ├── hashing.py       # SHA-256, pHash, dHash
+│   │       ├── similarity.py    # Similarity scoring
+│   │       ├── cluster.py       # Graph clustering
+│   │       ├── classify.py      # Cluster classification
+│   │       └── explain.py       # LLM explanations
+│   ├── eval/
+│   │   ├── make_variants.py     # Dataset generation
+│   │   └── evaluate.py          # Accuracy evaluation
+│   ├── tests/                   # Test suite
+│   ├── data/                    # Images & results
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── src/
+│   │   ├── pages/               # Main views
+│   │   ├── components/          # Reusable UI components
+│   │   ├── api/                 # API client
+│   │   └── context/             # React context
+│   └── package.json
+│
+└── README.md
+```
+
+---
+
+## 🎓 Use Cases
+
+- **Digital Forensics**: Identify duplicate evidence across devices
+- **Evidence Tampering Detection**: Find modified versions of images
+- **Case Organization**: Group related visual evidence
+- **Duplicate Detection**: Clean up large image collections
+- **Chain of Custody**: Understand image relationships
+
+---
+
+## 🔐 Security Features
+
+- ✅ Input validation (file type, size, format)
+- ✅ Path traversal protection
+- ✅ Rate limiting on LLM endpoints
+- ✅ CORS configuration (no wildcard origins)
+- ✅ Admin token for destructive operations
+- ✅ Secret redaction in logs
+- ✅ Storage quotas and limits
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👨‍💻 Author
+
+**Sanjay**  
+GitHub: [@sanjaycodex](https://github.com/sanjaycodex)
+
+---
+
+## 🙏 Acknowledgments
+
+- **imagehash** library for perceptual hashing implementation
+- **FastAPI** for the excellent web framework
+- **Groq** for LLM API access
+- Digital forensics community for inspiration
+
+---
+
+## 📞 Support
+
+If you encounter any issues or have questions:
+- 🐛 [Open an issue](https://github.com/sanjaycodex/Duplens/issues)
+- 💬 [Start a discussion](https://github.com/sanjaycodex/Duplens/discussions)
+
+---
+
+<div align="center">
+
+**Made with ❤️ for the Digital Forensics Community**
+
+⭐ Star this repo if you find it useful!
+
+</div>
