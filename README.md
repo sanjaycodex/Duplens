@@ -28,7 +28,6 @@ duplens/
       test_explain.py
     data/                  # Generated base images, variants, decoys, ground_truth.json
     requirements.txt
-    .env.example
   frontend/                # React 18 + Vite + TypeScript + Tailwind + Recharts UI
   README.md
 ```
@@ -40,7 +39,6 @@ duplens/
 ```bash
 cd backend
 pip install -r requirements.txt
-cp .env.example .env
 ```
 
 Generate the synthetic dataset and evaluation report (optional — `/evaluation` and `/load-demo` also trigger this if missing):

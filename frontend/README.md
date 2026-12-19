@@ -20,7 +20,7 @@ npm run lint
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` if you need to override the backend URL:
+If you need to override the backend URL, create a `.env` file in the frontend directory:
 
 - `VITE_API_URL` (default: `http://localhost:8000`)
 
