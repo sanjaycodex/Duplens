@@ -111,43 +111,7 @@ The evaluation generates:
 
 ## ⚙️ Configuration
 
-### Backend Environment Variables
-
-Create a `backend/.env` file:
-
-```bash
-# Core Detection Settings
-DEFAULT_THRESHOLD=10.0        # Hamming distance threshold (0-64)
-PHASH_WEIGHT=0.6             # pHash weight in similarity calculation
-DHASH_WEIGHT=0.4             # dHash weight in similarity calculation
-HASH_SIZE=8                  # Hash grid size (8x8 = 64-bit)
-CLUSTER_MODE=connected       # Clustering: 'connected' or 'average'
-
-# API & Security
-ALLOWED_ORIGINS=http://localhost:5173
-MAX_UPLOAD_FILE_BYTES=20971520    # 20MB max per file
-MAX_FILES_PER_UPLOAD=100
-MAX_STORED_IMAGES=1000
-EXPLAIN_RATE_LIMIT_PER_MIN=30
-
-# Optional: Groq LLM Integration
-GROQ_API_KEY=                # Your Groq API key
-GROQ_MODEL=llama-3.3-70b-versatile
-ENABLE_VISION=false
-
-# Admin Features
-ADMIN_TOKEN=                 # Set for POST /reset access
-```
-
-### Frontend Environment Variables
-
-Create a `frontend/.env` file (optional):
-
-```bash
-VITE_API_URL=http://localhost:8000
-```
-
-> ⚠️ **Security Note**: Never put API keys in frontend `.env` files. `VITE_*` variables are bundled into browser JavaScript.
+The application can be configured using environment variables. See the code for available configuration options.
 
 ---
 
