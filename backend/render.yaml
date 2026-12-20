@@ -32,7 +32,7 @@ services:
       - key: ENABLE_VISION
         value: false
       - key: ALLOWED_ORIGINS
-        value: https://your-frontend-url.vercel.app,https://your-frontend-url.netlify.app
+        value: https://duplens.vercel.app
       - key: GROQ_API_KEY
         sync: false  # Set manually in Render dashboard for security
       - key: GROQ_MODEL
