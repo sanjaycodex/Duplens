@@ -86,11 +86,22 @@ export function DashboardPage() {
             type="button"
             onClick={handleLoadDemo}
             disabled={loadingDemo}
-            className="btn-secondary text-xs"
+            className={
+              !loading && (health?.stored_images ?? 0) === 0
+                ? "btn-primary text-xs ring-2 ring-accent/40 ring-offset-2 ring-offset-canvas"
+                : "btn-secondary text-xs"
+            }
           >
             {loadingDemo ? "Loading demo…" : "Load demo dataset"}
           </button>
-          <Link to="/upload" className="btn-primary text-xs">
+          <Link
+            to="/upload"
+            className={
+              !loading && (health?.stored_images ?? 0) === 0
+                ? "btn-secondary text-xs"
+                : "btn-primary text-xs"
+            }
+          >
             Upload Evidence
           </Link>
         </div>
@@ -118,6 +129,30 @@ export function DashboardPage() {
           className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-200"
         >
           {message}
+        </div>
+      ) : null}
+
+      {!loading && !error && (health?.stored_images ?? 0) === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-accent/50 bg-accent/10 px-5 py-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Badge variant="near">Quick Start for Judges</Badge>
+              <span className="text-sm font-semibold text-ink">
+                No images loaded in this hosted instance yet
+              </span>
+            </div>
+            <p className="text-xs text-muted">
+              Click <strong>Load demo dataset</strong> to populate 500 synthetic evidence images (40 base, 440 variants, 20 decoys) and explore clusters immediately.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLoadDemo}
+            disabled={loadingDemo}
+            className="btn-primary shrink-0 text-xs"
+          >
+            {loadingDemo ? "Loading 500 images…" : "Load demo dataset (500 images)"}
+          </button>
         </div>
       ) : null}
 
