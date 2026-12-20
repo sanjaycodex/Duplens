@@ -1,3 +1,4 @@
+// Production API endpoint for DupLens backend
 export const API_BASE_URL: string =
   "https://duplens.onrender.com";
 
