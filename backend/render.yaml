@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: duplens-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DEFAULT_THRESHOLD
+        value: 10.0
+      - key: PHASH_WEIGHT
+        value: 0.6
+      - key: DHASH_WEIGHT
+        value: 0.4
+      - key: HASH_SIZE
+        value: 8
+      - key: CLUSTER_MODE
+        value: connected
+      - key: MAX_UPLOAD_FILE_BYTES
+        value: 20971520
+      - key: MAX_FILES_PER_UPLOAD
+        value: 100
+      - key: MAX_STORED_IMAGES
+        value: 1000
+      - key: MAX_STORAGE_BYTES
+        value: 524288000
+      - key: EXPLAIN_RATE_LIMIT_PER_MIN
+        value: 30
+      - key: ENABLE_VISION
+        value: false
+      - key: ALLOWED_ORIGINS
+        value: https://your-frontend-url.vercel.app,https://your-frontend-url.netlify.app
+      - key: GROQ_API_KEY
+        sync: false  # Set manually in Render dashboard for security
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: ADMIN_TOKEN
+        sync: false  # Set manually in Render dashboard for security
