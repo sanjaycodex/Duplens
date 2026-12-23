@@ -231,7 +231,7 @@ def _validate_image_bytes(raw_bytes: bytes, filename: str) -> str:
     return img_format
 
 
-@app.get("/health", response_model=HealthResponse, tags=["system"])
+@app.api_route("/health", methods=["GET", "HEAD"], response_model=HealthResponse, tags=["system"])
 def health() -> HealthResponse:
     """Return service health and number of stored images."""
     return HealthResponse(status="ok", version="0.1.0", stored_images=storage.count_images())
